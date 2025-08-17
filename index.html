@@ -1,0 +1,1792 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>برنامج المنازل القمرية مع الخاتم السليماني</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        :root {
+            --bg: #0b0f12;
+            --panel: #071018;
+            --muted: #9aa4ad;
+            --accent: #e74c3c;
+            --gold: #f1c40f;
+            --blue: #3498db;
+            --green: #2ecc71;
+            --purple: #9b59b6;
+            --cell-size: 80px;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0b0f12 0%, #1a2a3a 100%);
+            color: #fff;
+            font-family: "Noto Naskh Arabic", "Segoe UI", Tahoma, Arial, sans-serif;
+            padding: 20px;
+            min-height: 100vh;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            padding: 20px 0;
+            margin-bottom: 30px;
+            background: rgba(7, 16, 24, 0.8);
+            border-radius: 15px;
+            box-shadow: 0 5px 25px rgba(0, 0, 0, 0.5);
+            border-bottom: 2px solid var(--accent);
+        }
+        
+        h1 {
+            color: var(--gold);
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            text-shadow: 0 0 15px rgba(241, 196, 15, 0.5);
+        }
+        
+        .subtitle {
+            color: var(--muted);
+            font-size: 1.3rem;
+            max-width: 900px;
+            margin: 0 auto;
+            line-height: 1.8;
+        }
+        
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+        
+        @media (max-width: 1100px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .panel {
+            background: rgba(7, 16, 24, 0.85);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+            border: 1px solid #1a2430;
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+        }
+        
+        .panel::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(231, 76, 60, 0.05) 0%, rgba(0,0,0,0) 70%);
+            z-index: -1;
+        }
+        
+        .panel-title {
+            color: var(--gold);
+            font-size: 1.8rem;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #2c3e50;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .panel-title i {
+            color: var(--accent);
+        }
+        
+        .moon-circle-container {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            margin: 25px 0;
+            position: relative;
+        }
+        
+        .circle-container {
+            position: relative;
+            width: 400px;
+            height: 400px;
+        }
+        
+        .circle {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 2px solid #34495e;
+            background: rgba(16, 22, 30, 0.9);
+            box-shadow: 0 0 40px rgba(0, 0, 0, 0.6);
+        }
+        
+        .center-point {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 15px;
+            height: 15px;
+            background: var(--accent);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 10;
+            box-shadow: 0 0 15px rgba(231, 76, 60, 0.8);
+        }
+        
+        .angle-line {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            height: 2px;
+            transform-origin: left center;
+            background: rgba(255, 255, 255, 0.2);
+            z-index: 2;
+        }
+        
+        .angle-label {
+            position: absolute;
+            color: #fff;
+            font-size: 15px;
+            transform: translate(-50%, -50%);
+            background: rgba(16, 22, 30, 0.9);
+            padding: 4px 10px;
+            border-radius: 5px;
+            z-index: 3;
+            font-weight: bold;
+        }
+        
+        .time-label {
+            position: absolute;
+            color: var(--blue);
+            font-size: 13px;
+            transform: translate(-50%, -50%);
+            z-index: 3;
+            font-weight: bold;
+        }
+        
+        .mansion-line {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            height: 3px;
+            transform-origin: left center;
+            background: var(--gold);
+            z-index: 4;
+            width: 50%;
+            box-shadow: 0 0 10px rgba(241, 196, 15, 0.7);
+        }
+        
+        .mansion-label {
+            position: absolute;
+            color: var(--gold);
+            font-weight: bold;
+            font-size: 18px;
+            transform: translate(-50%, -50%);
+            z-index: 5;
+            background: rgba(16, 22, 30, 0.95);
+            padding: 8px 15px;
+            border-radius: 8px;
+            text-align: center;
+            max-width: 150px;
+            border: 1px solid var(--gold);
+        }
+        
+        .planet {
+            position: absolute;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            font-weight: bold;
+            transform: translate(-50%, -50%);
+            z-index: 6;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.8);
+            transition: all 0.3s ease;
+        }
+        
+        .planet:hover {
+            transform: translate(-50%, -50%) scale(1.2);
+            z-index: 20;
+        }
+        
+        .sun { background: radial-gradient(circle, #ffd700, #ff8c00); color: #000; }
+        .moon { background: radial-gradient(circle, #f0f0f0, #c0c0c0); color: #000; }
+        .mercury { background: radial-gradient(circle, #a9a9a9, #696969); color: #fff; }
+        .venus { background: radial-gradient(circle, #ffb6c1, #ff69b4); color: #000; }
+        .mars { background: radial-gradient(circle, #ff6347, #b22222); color: #fff; }
+        .jupiter { background: radial-gradient(circle, #deb887, #8b4513); color: #fff; }
+        .saturn { background: radial-gradient(circle, #f0e68c, #daa520); color: #000; }
+        
+        .mansion-details {
+            background: rgba(30, 40, 50, 0.7);
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 25px;
+            border-left: 5px solid var(--accent);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .mansion-details::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 100px;
+            height: 100px;
+            background: radial-gradient(circle, rgba(231, 76, 60, 0.1) 0%, rgba(0,0,0,0) 70%);
+            z-index: -1;
+        }
+        
+        .info-section {
+            margin-bottom: 25px;
+        }
+        
+        .info-title {
+            color: var(--green);
+            font-size: 1.4rem;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        
+        .info-card {
+            background: rgba(40, 50, 60, 0.6);
+            border-radius: 12px;
+            padding: 15px;
+            border: 1px solid #2c3e50;
+        }
+        
+        .info-row {
+            display: flex;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px dashed #34495e;
+        }
+        
+        .info-label {
+            font-weight: bold;
+            color: var(--blue);
+            min-width: 160px;
+            text-align: right;
+            font-size: 1.1rem;
+        }
+        
+        .info-value {
+            flex: 1;
+            color: #ecf0f1;
+            text-align: right;
+            padding-right: 15px;
+            font-size: 1.1rem;
+        }
+        
+        .born-traits {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .trait-badge {
+            background: rgba(46, 204, 113, 0.15);
+            color: var(--green);
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .mansion-grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 20px;
+            margin-top: 25px;
+        }
+        
+        .mansion-card {
+            background: rgba(30, 40, 50, 0.6);
+            border-radius: 15px;
+            padding: 20px;
+            transition: all 0.3s ease;
+            border: 1px solid #2c3e50;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .mansion-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+            border-color: var(--accent);
+        }
+        
+        .mansion-card.current {
+            background: rgba(231, 76, 60, 0.15);
+            border-color: var(--accent);
+            box-shadow: 0 0 20px rgba(231, 76, 60, 0.3);
+        }
+        
+        .mansion-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .mansion-number {
+            background: var(--accent);
+            color: white;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+        
+        .mansion-name {
+            font-weight: bold;
+            color: var(--gold);
+            font-size: 1.3rem;
+            text-align: right;
+        }
+        
+        .mansion-angle {
+            color: var(--blue);
+            font-size: 1.1rem;
+            margin: 10px 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .mansion-planets {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 15px;
+        }
+        
+        .planet-badge {
+            background: rgba(52, 152, 219, 0.2);
+            color: var(--blue);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.95rem;
+        }
+        
+        .controls {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 12px 25px;
+            border-radius: 10px;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            font-family: inherit;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(to right, #e74c3c, #c0392b);
+            color: white;
+            box-shadow: 0 5px 15px rgba(231, 76, 60, 0.4);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(231, 76, 60, 0.6);
+        }
+        
+        .btn-secondary {
+            background: rgba(52, 152, 219, 0.2);
+            color: var(--blue);
+            border: 2px solid var(--blue);
+        }
+        
+        .btn-secondary:hover {
+            background: rgba(52, 152, 219, 0.3);
+            transform: translateY(-5px);
+        }
+        
+        footer {
+            text-align: center;
+            padding: 30px;
+            color: var(--muted);
+            font-size: 1rem;
+            border-top: 1px solid #2c3e50;
+            margin-top: 40px;
+            background: rgba(7, 16, 24, 0.8);
+            border-radius: 15px;
+        }
+        
+        .mansion-info-note {
+            background: rgba(155, 89, 182, 0.1);
+            border-radius: 12px;
+            padding: 20px;
+            margin: 25px 0;
+            border-left: 4px solid var(--purple);
+        }
+        
+        .zodiac-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .zodiac-card {
+            background: rgba(40, 50, 60, 0.6);
+            border-radius: 12px;
+            padding: 15px;
+            border: 1px solid #2c3e50;
+            text-align: center;
+        }
+        
+        .zodiac-name {
+            font-weight: bold;
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+        }
+        
+        .fire { color: #FFD700; }
+        .earth { color: #FFFFFF; }
+        .air { color: #00a8ff; }
+        .water { color: #1E90FF; }
+        
+        /* استمارة الاسم واسم الأم */
+        .name-form {
+            background: rgba(30, 40, 50, 0.7);
+            border-radius: 15px;
+            padding: 25px;
+            margin: 30px 0;
+            border-left: 5px solid var(--green);
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: bold;
+            color: var(--gold);
+            font-size: 1.1rem;
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 12px 15px;
+            border-radius: 10px;
+            background: rgba(16, 22, 30, 0.8);
+            border: 2px solid #34495e;
+            color: white;
+            font-size: 1.1rem;
+            font-family: inherit;
+        }
+        
+        .form-input:focus {
+            outline: none;
+            border-color: var(--blue);
+        }
+        
+        /* قسم البرج الروحاني */
+        .spiritual-zodiac {
+            background: rgba(40, 50, 60, 0.7);
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 30px;
+            border-left: 5px solid var(--purple);
+        }
+        
+        .spiritual-traits {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .spiritual-card {
+            background: rgba(30, 40, 50, 0.8);
+            border-radius: 12px;
+            padding: 15px;
+            border: 1px solid #2c3e50;
+        }
+        
+        .spiritual-title {
+            font-weight: bold;
+            color: var(--green);
+            margin-bottom: 10px;
+        }
+        
+        @media (max-width: 768px) {
+            .circle-container {
+                width: 300px;
+                height: 300px;
+            }
+            
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .panel {
+                padding: 20px;
+            }
+            
+            .controls {
+                flex-direction: column;
+            }
+        }
+        
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .panel {
+            animation: fadeIn 0.8s ease-out;
+        }
+        
+        .mansion-card {
+            animation: fadeIn 0.6s ease-out;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-moon"></i> برنامج المنازل القمرية مع الخاتم السليماني</h1>
+            <p class="subtitle">نظام فلكي متكامل يوضح المنازل القمرية الـ28، صفات المولود، والعلوم الفلكية المرتبطة بكل منزلة مع تفاصيل الخاتم السليماني</p>
+        </header>
+        
+        <!-- استمارة إدخال الاسم واسم الأم -->
+        <div class="name-form">
+            <div class="panel-title"><i class="fas fa-user"></i> احسب منزلك القمري</div>
+            <div class="form-group">
+                <label class="form-label">اسم الشخص:</label>
+                <input type="text" id="person-name" class="form-input" placeholder="أدخل اسمك الكامل">
+            </div>
+            <div class="form-group">
+                <label class="form-label">اسم الأم:</label>
+                <input type="text" id="mother-name" class="form-input" placeholder="أدخل اسم أمك الكامل">
+            </div>
+            <button class="btn btn-primary" id="calculate-mansion">
+                <i class="fas fa-calculator"></i> احسب المنزل القمري
+            </button>
+        </div>
+        
+        <div class="controls">
+            <button class="btn btn-primary" id="prevMansion">
+                <i class="fas fa-arrow-right"></i> المنزلة السابقة
+            </button>
+            <button class="btn btn-primary" id="nextMansion">
+                المنزلة التالية <i class="fas fa-arrow-left"></i>
+            </button>
+            <button class="btn btn-secondary" id="toggleView">
+                <i class="fas fa-sync-alt"></i> تبديل طريقة العرض
+            </button>
+        </div>
+        
+        <div class="main-grid">
+            <div class="panel">
+                <h2 class="panel-title"><i class="fas fa-star-and-crescent"></i> الدائرة الفلكية التفاعلية</h2>
+                
+                <div class="moon-circle-container">
+                    <div class="circle-container">
+                        <div class="circle">
+                            <div class="center-point"></div>
+                            <!-- سيتم إضافة الزوايا والكواكب بواسطة الجافاسكربت -->
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mansion-info-note">
+                    <p><i class="fas fa-info-circle"></i> الدائرة الفلكية توضح موقع المنزلة الحالية والكواكب المرتبطة بها. الزاوية 0° في الأعلى (مثل الساعة 12) وتتحرك مع اتجاه عقارب الساعة.</p>
+                </div>
+                
+                <div class="mansion-details">
+                    <div class="info-section">
+                        <h3 class="info-title"><i class="fas fa-info"></i> معلومات المنزلة القمرية</h3>
+                        <div class="info-grid">
+                            <div class="info-card">
+                                <div class="info-row">
+                                    <div class="info-label">اسم المنزلة:</div>
+                                    <div class="info-value" id="current-mansion-name">الشرطان</div>
+                                </div>
+                                <div class="info-row">
+                                    <div class="info-label">الزاوية الفلكية:</div>
+                                    <div class="info-value" id="current-mansion-angle">0.00°</div>
+                                </div>
+                                <div class="info-row">
+                                    <div class="info-label">الحرف الكوني:</div>
+                                    <div class="info-value" id="current-mansion-letter">أ</div>
+                                </div>
+                            </div>
+                            
+                            <div class="info-card">
+                                <div class="info-row">
+                                    <div class="info-label">الدلالة الفلكية:</div>
+                                    <div class="info-value" id="current-mansion-meaning">بداية المشاريع الجديدة</div>
+                                </div>
+                                <div class="info-row">
+                                    <div class="info-label">الأيام المرتبطة:</div>
+                                    <div class="info-value" id="seal-days">الأحد، الاثنين، الثلاثاء</div>
+                                </div>
+                                <div class="info-row">
+                                    <div class="info-label">النجوم الرئيسية:</div>
+                                    <div class="info-value" id="mansion-stars">الشعرى اليمانية، السماك الرامح</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="info-section">
+                        <h3 class="info-title"><i class="fas fa-user"></i> صفات المولود في هذه المنزلة</h3>
+                        <div class="info-value" id="born-description" style="padding: 15px; line-height: 1.8; font-size: 1.1rem;">
+                            شخصية قيادية، طموحة، تحب البدايات الجديدة، تمتلك طاقة كبيرة وقدرة على التخطيط للمستقبل. 
+                            غالباً ما يكونون رواداً في مجالاتهم وقادة في أعمالهم.
+                        </div>
+                        
+                        <div class="born-traits">
+                            <div class="trait-badge"><i class="fas fa-brain"></i> ذكي وطموح</div>
+                            <div class="trait-badge"><i class="fas fa-crown"></i> قيادي بالفطرة</div>
+                            <div class="trait-badge"><i class="fas fa-lightbulb"></i> مبدع ومبتكر</div>
+                            <div class="trait-badge"><i class="fas fa-fist-raised"></i> قوي الإرادة</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- البرج الروحاني -->
+                <div class="spiritual-zodiac">
+                    <h2 class="info-title"><i class="fas fa-star"></i> البرج الروحاني على طريقة أبو معشر الفلكي</h2>
+                    <div class="info-value" id="spiritual-description" style="padding: 15px; line-height: 1.8; font-size: 1.1rem;">
+                        البرج الروحاني هو مفتاح لفهم الروح ومسارها في الحياة. حسب تعاليم أبو معشر الفلكي، فإن كل منزل قمري يرتبط بطاقة روحانية خاصة وميزات فريدة تحدد مسار الروح وتحدياتها في هذه الحياة.
+                    </div>
+                    
+                    <div class="spiritual-traits">
+                        <div class="spiritual-card">
+                            <div class="spiritual-title">الروحانية</div>
+                            <div id="spiritual-trait">قوية، متصلة بالعوالم العليا</div>
+                        </div>
+                        <div class="spiritual-card">
+                            <div class="spiritual-title">المسار الروحي</div>
+                            <div id="spiritual-path">القيادة والتأسيس</div>
+                        </div>
+                        <div class="spiritual-card">
+                            <div class="spiritual-title">التحديات</div>
+                            <div id="spiritual-challenges">الغرور، الاستعجال</div>
+                        </div>
+                        <div class="spiritual-card">
+                            <div class="spiritual-title">العلاقات الروحية</div>
+                            <div id="spiritual-relations">متوافقة مع منازل النار</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="panel">
+                <h2 class="panel-title"><i class="fas fa-ring"></i> الخاتم السليماني والبروج الفلكية</h2>
+                
+                <div class="mansion-details">
+                    <div class="info-section">
+                        <h3 class="info-title"><i class="fas fa-magic"></i> تفاصيل الخاتم السليماني</h3>
+                        <div class="info-grid">
+                            <div class="info-card">
+                                <div class="info-row">
+                                    <div class="info-label">حرف الحرب:</div>
+                                    <div class="info-value" id="seal-war">فرد حرب الفاء لها تهطيل نطه احد الشمس</div>
+                                </div>
+                                <div class="info-row">
+                                    <div class="info-label">الطلسم:</div>
+                                    <div class="info-value" id="seal-talisman">نجم مذهب رقيين</div>
+                                </div>
+                                <div class="info-row">
+                                    <div class="info-label">قوة الحرف:</div>
+                                    <div class="info-value" id="seal-power">قوة الفاء في الحرب والتهطيل</div>
+                                </div>
+                            </div>
+                            
+                            <div class="info-card">
+                                <div class="info-row">
+                                    <div class="info-label">الأسماء العربية:</div>
+                                    <div class="info-value" id="seal-arabic">الشمس، القمر، الزهرة، عطارد</div>
+                                </div>
+                                <div class="info-row">
+                                    <div class="info-label">الأسماء السريانية:</div>
+                                    <div class="info-value" id="seal-syriac">شمسا، قمرا، زهرتا، عطاردو</div>
+                                </div>
+                                <div class="info-row">
+                                    <div class="info-label">الأعوان الأرضية:</div>
+                                    <div class="info-value" id="earth-helpers">الجن، الأرواح الأرضية</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="info-section">
+                        <h3 class="info-title"><i class="fas fa-star"></i> البروج الفلكية المرتبطة</h3>
+                        <div class="zodiac-section">
+                            <div class="zodiac-card">
+                                <div class="zodiac-name fire">الحمل</div>
+                                <div>برج ناري</div>
+                                <div>21 مارس - 19 أبريل</div>
+                            </div>
+                            <div class="zodiac-card">
+                                <div class="zodiac-name earth">الثور</div>
+                                <div>برج ترابي</div>
+                                <div>20 أبريل - 20 مايو</div>
+                            </div>
+                            <div class="zodiac-card">
+                                <div class="zodiac-name air">الجوزاء</div>
+                                <div>برج هوائي</div>
+                                <div>21 مايو - 20 يونيو</div>
+                            </div>
+                            <div class="zodiac-card">
+                                <div class="zodiac-name water">السرطان</div>
+                                <div>برج مائي</div>
+                                <div>21 يونيو - 22 يوليو</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <h2 class="panel-title" style="margin-top: 30px;"><i class="fas fa-list"></i> جميع المنازل القمرية (28 منزلة)</h2>
+                <div class="mansion-grid-container" id="mansion-grid">
+                    <!-- المنازل سيتم إضافتها بواسطة الجافاسكربت -->
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p><i class="fas fa-copyright"></i> برنامج المنازل القمرية مع الخاتم السليماني - نظام فلكي متكامل</p>
+            <p>جميع الحقوق محفوظة © 2023 | تم التطوير بناءً على العلوم الفلكية التقليدية والحديثة</p>
+        </footer>
+    </div>
+
+    <script>
+        // بيانات المنازل القمرية الـ 28 كاملة مع صفات المولود والخاتم السليماني
+        const MOON_MANSIONS = [
+            {
+                name: "الشرطان", 
+                letter: "أ", 
+                angle: 0, 
+                meaning: "بداية المشاريع الجديدة",
+                stars: "الشعرى اليمانية، السماك الرامح",
+                planets: ["sun", "moon", "venus", "mercury"],
+                bornDescription: "شخصية قيادية، طموحة، تحب البدايات الجديدة، تمتلك طاقة كبيرة وقدرة على التخطيط للمستقبل. غالباً ما يكونون رواداً في مجالاتهم وقادة في أعمالهم.",
+                bornTraits: ["ذكي وطموح", "قيادي بالفطرة", "مبدع ومبتكر", "قوي الإرادة"],
+                seal: {
+                    war: "فرد حرب الفاء لها تهطيل نطه احد الشمس",
+                    talisman: "نجم مذهب رقيين",
+                    power: "قوة الفاء في الحرب والتهطيل",
+                    arabic: "الشمس، القمر، الزهرة، عطارد",
+                    syriac: "شمسا، قمرا، زهرتا، عطاردو",
+                    days: "الأحد، الاثنين، الثلاثاء",
+                    earthlyHelpers: "الجن، الأرواح الأرضية"
+                },
+                spiritual: {
+                    trait: "قوية، متصلة بالعوالم العليا",
+                    path: "القيادة والتأسيس",
+                    challenges: "الغرور، الاستعجال",
+                    relations: "متوافقة مع منازل النار"
+                }
+            },
+            {
+                name: "البطين", 
+                letter: "ب", 
+                angle: 12.85, 
+                meaning: "التوازن الروحي",
+                stars: "النسر الواقع، النسر الطائر",
+                planets: ["jupiter", "venus", "mars"],
+                bornDescription: "شخصية متوازنة، روحانية، تمتلك حكمة كبيرة. يحبون الهدوء والتأمل ويميلون للتفكير العميق. غالباً ما يكونون مستشارين موثوقين.",
+                bornTraits: ["حكيم ومتأمل", "روحاني", "هادئ الطبع", "صاحب بصيرة"],
+                seal: {
+                    war: "حرب الباء للدفاع والحماية",
+                    talisman: "هلال فضي",
+                    power: "قوة الباء في الحماية والدفاع",
+                    arabic: "المشتري، الزهرة، المريخ",
+                    syriac: "مشترى، زهرتا، مريخو",
+                    days: "الأربعاء، الخميس",
+                    earthlyHelpers: "الملائكة الأرضية"
+                },
+                spiritual: {
+                    trait: "متوازنة، تميل إلى الهدوء",
+                    path: "التأمل والاستبطان",
+                    challenges: "التردد، الانعزال",
+                    relations: "متوافقة مع منازل الماء"
+                }
+            },
+            {
+                name: "الثريا", 
+                letter: "ج", 
+                angle: 25.71, 
+                meaning: "الاتصال الكوني",
+                stars: "الثريا، الدبران",
+                planets: ["sun", "moon", "saturn"],
+                bornDescription: "شخصية اجتماعية، محبة للتواصل، تمتلك قدرات اتصال كونية. غالباً ما يكونون وسطاء ممتازين ويمتلكون شبكة علاقات واسعة.",
+                bornTraits: ["اجتماعي ومحب للتواصل", "وسيط ممتاز", "صاحب شبكة علاقات", "قادر على التأثير"],
+                seal: {
+                    war: "حرف الجيم جبار مهما تعطيه",
+                    talisman: "شمس ذهبية",
+                    power: "قوة الجيم في الجبروت والقوة",
+                    arabic: "الشمس، القمر، زحل",
+                    syriac: "شمسا، قمرا، زحال",
+                    days: "الجمعة، السبت",
+                    earthlyHelpers: "العفاريت النارية"
+                },
+                spiritual: {
+                    trait: "متصلة بالكون، قادرة على التواصل",
+                    path: "بناء الجسور والعلاقات",
+                    challenges: "التشتت، السطحية",
+                    relations: "متوافقة مع منازل الهواء"
+                }
+            },
+            {
+                name: "الدبران", 
+                letter: "د", 
+                angle: 38.57, 
+                meaning: "القوة الداخلية",
+                stars: "الدبران، قلب العقرب",
+                planets: ["mars", "venus", "mercury"],
+                bornDescription: "شخصية قوية، تمتلك إرادة صلبة وعزيمة لا تلين. يحبون التحديات ويمتلكون طاقة جسدية كبيرة. غالباً ما يكونون رياضيين أو قادة ميدانيين.",
+                bornTraits: ["قوي الإرادة", "صاحب عزيمة", "يحب التحديات", "طاقة جسدية كبيرة"],
+                seal: {
+                    war: "حرب الدال للقوة والصلابة",
+                    talisman: "درع حديدي",
+                    power: "قوة الدال في الصلابة والمتانة",
+                    arabic: "المريخ، الزهرة، عطارد",
+                    syriac: "مريخو، زهرتا، عطاردو",
+                    days: "الأحد، الاثنين",
+                    earthlyHelpers: "الجن المعدني"
+                },
+                spiritual: {
+                    trait: "قوية، مقاومة، عنيدة",
+                    path: "التحمل وتجاوز الصعاب",
+                    challenges: "العناد، العنف",
+                    relations: "متوافقة مع منازل الأرض"
+                }
+            },
+            {
+                name: "الهقعة", 
+                letter: "ه", 
+                angle: 51.43, 
+                meaning: "الحماية الإلهية",
+                stars: "سهيل، فم الحوت",
+                planets: ["moon", "jupiter", "saturn"],
+                bornDescription: "شخصية محمية، تمتلك حظاً كبيراً وحماية إلهية. غالباً ما ينجون من المواقف الصعبة ويمتلكون حدساً قوياً تجاه المخاطر.",
+                bornTraits: ["محظوظ", "يمتلك حماية إلهية", "حدس قوي", "يشعر بالأمان"],
+                seal: {
+                    war: "حرب الهاء للستر والحماية",
+                    talisman: "خاتم فضي",
+                    power: "قوة الهاء في الحماية والستر",
+                    arabic: "القمر، المشتري، زحل",
+                    syriac: "قمرا، مشترى، زحال",
+                    days: "الثلاثاء، الأربعاء",
+                    earthlyHelpers: "أرواح الماء"
+                },
+                spiritual: {
+                    trait: "محظوظة، محمية، هادئة",
+                    path: "الأمان والاستقرار",
+                    challenges: "الخوف، عدم المخاطرة",
+                    relations: "متوافقة مع منازل الأرض"
+                }
+            },
+            {
+                name: "الهنعة", 
+                letter: "و", 
+                angle: 64.28, 
+                meaning: "الرحمة السماوية",
+                stars: "الرشا، الفرق",
+                planets: ["venus", "mercury", "sun"],
+                bornDescription: "شخصية رحيمة، عطوفة، تمتلك قلباً كبيراً. يحبون مساعدة الآخرين ويمتلكون قدرة على التعاطف والتفهم. غالباً ما يعملون في المجالات الإنسانية.",
+                bornTraits: ["رحيم وعطوف", "صاحب قلب كبير", "محب للمساعدة", "قادر على التعاطف"],
+                seal: {
+                    war: "حرب الواو للرحمة والمغفرة",
+                    talisman: "سحابة بيضاء",
+                    power: "قوة الواو في الرحمة والعطف",
+                    arabic: "الزهرة، عطارد، الشمس",
+                    syriac: "زهرتا، عطاردو، شمسa",
+                    days: "الخميس، الجمعة",
+                    earthlyHelpers: "أرواح الهواء"
+                },
+                spiritual: {
+                    trait: "رحيمة، متعاطفة، حنونة",
+                    path: "خدمة الآخرين والرحمة",
+                    challenges: "الضعف، الاستغلال",
+                    relations: "متوافقة مع منازل الماء"
+                }
+            },
+            {
+                name: "الذراع", 
+                letter: "ز", 
+                angle: 77.14, 
+                meaning: "القوة الجسدية",
+                stars: "ذات الكرسي، الفكة",
+                planets: ["mars", "saturn", "moon"],
+                bornDescription: "شخصية قوية جسدياً، تمتلك طاقة بدنية هائلة وقدرة على التحمل. يحبون العمل اليدوي والأنشطة البدنية. غالباً ما يكونون رياضيين أو عمال بناء.",
+                bornTraits: ["قوي جسدياً", "طاقة بدنية هائلة", "قادر على التحمل", "يحب العمل اليدوي"],
+                seal: {
+                    war: "حرب الزاي للقوة والضرب",
+                    talisman: "سيف فولاذي",
+                    power: "قوة الزاي في الضرب والهجوم",
+                    arabic: "المريخ، زحل، القمر",
+                    syriac: "مريخو، زحال، قمرا",
+                    days: "السبت، الأحد",
+                    earthlyHelpers: "الجن المحارب"
+                },
+                spiritual: {
+                    trait: "قوية، عملية، واقعية",
+                    path: "العمل والإنجاز المادي",
+                    challenges: "العدوانية، العناد",
+                    relations: "متوافقة مع منازل النار"
+                }
+            },
+            {
+                name: "النثرة", 
+                letter: "ح", 
+                angle: 90.0, 
+                meaning: "البصيرة النافذة",
+                stars: "النثرة، الطرفة",
+                planets: ["mercury", "sun", "venus"],
+                bornDescription: "شخصية تمتلك بصيرة نافذة، قادرة على رؤية ما وراء الظاهر. غالباً ما يكونون محللين ممتازين ويمتلكون قدرة على التنبؤ بالأحداث.",
+                bornTraits: ["صاحب بصيرة", "قادر على التحليل", "يمتلك حدساً قوياً", "قادر على التنبؤ"],
+                seal: {
+                    war: "حرب الحاء للرؤية والاستبصار",
+                    talisman: "عين ذهبية",
+                    power: "قوة الحاء في البصيرة والرؤية",
+                    arabic: "عطارد، الشمس، الزهرة",
+                    syriac: "عطاردو، شمسا، زهرتا",
+                    days: "الاثنين، الثلاثاء",
+                    earthlyHelpers: "أرواح النور"
+                },
+                spiritual: {
+                    trait: "بصيرة، حكمة، استبصار",
+                    path: "الفهم والاستنارة",
+                    challenges: "الانعزال، الشك",
+                    relations: "متوافقة مع منازل الهواء"
+                }
+            },
+            {
+                name: "الطرفة", 
+                letter: "ط", 
+                angle: 102.85, 
+                meaning: "التجديد الروحي",
+                stars: "الطرفة، الجبهة",
+                planets: ["venus", "mars", "jupiter"],
+                bornDescription: "شخصية متجددة، تمتلك قدرة على التحول الروحي والتجديد الذاتي. يحبون التغيير ويمتلكون مرونة في التعامل مع مستجدات الحياة.",
+                bornTraits: ["قادر على التجديد", "مرن في التعامل", "يحب التغيير", "يمتلك تحولاً روحياً"],
+                seal: {
+                    war: "حرب الطاء للتجديد والتحول",
+                    talisman: "وردة ذهبية",
+                    power: "قوة الطاء في التجديد والتحول",
+                    arabic: "الزهرة، المريخ، المشتري",
+                    syriac: "زهرتا، مريخو، مشترى",
+                    days: "الأربعاء، الخميس",
+                    earthlyHelpers: "أرواح الأرض"
+                },
+                spiritual: {
+                    trait: "متجددة، متحولة، قابلة للتكيف",
+                    path: "التحول والتغيير",
+                    challenges: "عدم الثبات، التقلب",
+                    relations: "متوافقة مع منازل الماء"
+                }
+            },
+            {
+                name: "الجبهة", 
+                letter: "ي", 
+                angle: 115.71, 
+                meaning: "الشجاعة الأدبية",
+                stars: "الجبهة، الزبرة",
+                planets: ["mercury", "moon", "sun"],
+                bornDescription: "شخصية شجاعة، تمتلك جرأة أدبية وقدرة على قول الحق. غالباً ما يكونون مدافعين عن المظلومين ويمتلكون مبادئ راسخة.",
+                bornTraits: ["شجاع وجريء", "صاحب مبادئ", "يدافع عن الحق", "قادر على المواجهة"],
+                seal: {
+                    war: "حرب الياء للشجاعة والجرأة",
+                    talisman: "سهم ذهبي",
+                    power: "قوة الياء في الشجاعة والجرأة",
+                    arabic: "عطارد، القمر، الشمس",
+                    syriac: "عطاردو، قمرا، شمسا",
+                    days: "الجمعة، السبت",
+                    earthlyHelpers: "أرواح الهواء النارية"
+                },
+                spiritual: {
+                    trait: "شجاعة، جرأة، نزاهة",
+                    path: "الدفاع عن الحق والعدالة",
+                    challenges: "التهور، العناد",
+                    relations: "متوافقة مع منازل النار"
+                }
+            },
+            {
+                name: "الزبرة", 
+                letter: "ك", 
+                angle: 128.57, 
+                meaning: "الإبداع الفني",
+                stars: "الزبرة، الصرفة",
+                planets: ["venus", "sun", "mercury"],
+                bornDescription: "شخصية مبدعة، تمتلك حساً فنياً عالياً وقدرة على التعبير الجمالي. غالباً ما يكونون فنانين، موسيقيين، أو مصممين.",
+                bornTraits: ["مبدع وفني", "يمتلك حساً جمالياً", "قادر على التعبير", "يحب الجمال"],
+                seal: {
+                    war: "حرب الكاف للإبداع والجمال",
+                    talisman: "فرشاة ذهبية",
+                    power: "قوة الكاف في الإبداع والفن",
+                    arabic: "الزهرة، الشمس، عطارد",
+                    syriac: "زهرتا، شمسا، عطاردو",
+                    days: "الأحد، الاثنين",
+                    earthlyHelpers: "أرواح الفن"
+                },
+                spiritual: {
+                    trait: "مبدعة، جميلة، تعبيرية",
+                    path: "الإبداع والتعبير الفني",
+                    challenges: "المثالية المفرطة، الحساسية",
+                    relations: "متوافقة مع منازل الهواء"
+                }
+            },
+            {
+                name: "الصرفة", 
+                letter: "ل", 
+                angle: 141.43, 
+                meaning: "التحول والتغيير",
+                stars: "الصرفة، العواء",
+                planets: ["saturn", "mars", "jupiter"],
+                bornDescription: "شخصية متحولة، تمتلك قدرة على التكيف مع الظروف المتغيرة. يحبون التجديد ويمتلكون مرونة في التعامل مع التحديات.",
+                bornTraits: ["قادر على التكيف", "مرن في التعامل", "يحب التغيير", "قادر على التحول"],
+                seal: {
+                    war: "حرب اللام للتحول والتغيير",
+                    talisman: "ثعبان ذهبي",
+                    power: "قوة اللام في التحول والتغيير",
+                    arabic: "زحل، المريخ، المشتري",
+                    syriac: "زحال، مريخو، مشترى",
+                    days: "الثلاثاء، الأربعاء",
+                    earthlyHelpers: "أرواح الأرض المتحولة"
+                },
+                spiritual: {
+                    trait: "متغيرة، متحولة، متكيفة",
+                    path: "التحول والتجدد",
+                    challenges: "عدم الثبات، التقلب",
+                    relations: "متوافقة مع منازل الماء"
+                }
+            },
+            {
+                name: "العواء", 
+                letter: "م", 
+                angle: 154.29, 
+                meaning: "العمق الفكري",
+                stars: "العواء، السماك",
+                planets: ["mercury", "jupiter", "venus"],
+                bornDescription: "شخصية عميقة، تمتلك قدرة على التفكير النقدي والتحليل المنطقي. غالباً ما يكونون فلاسفة، علماء، أو مفكرين.",
+                bornTraits: ["عميق التفكير", "قادر على التحليل", "يمتلك حكمة", "محب للمعرفة"],
+                seal: {
+                    war: "حرب الميم للفكر والحكمة",
+                    talisman: "كتاب ذهبي",
+                    power: "قوة الميم في الفكر والحكمة",
+                    arabic: "عطارد، المشتري، الزهرة",
+                    syriac: "عطاردو، مشترى، زهرتا",
+                    days: "الخميس، الجمعة",
+                    earthlyHelpers: "أرواح الحكمة"
+                },
+                spiritual: {
+                    trait: "عميقة، مفكرة، حكيمة",
+                    path: "المعرفة والاستنارة",
+                    challenges: "الانعزال، التعقيد",
+                    relations: "متوافقة مع منازل الهواء"
+                }
+            },
+            {
+                name: "السماك", 
+                letter: "ن", 
+                angle: 167.14, 
+                meaning: "الارتفاع الروحي",
+                stars: "السماك، الغفر",
+                planets: ["jupiter", "sun", "moon"],
+                bornDescription: "شخصية روحانية، تمتلك تطلعات روحية عالية وقدرة على الارتقاء الروحي. غالباً ما يكونون معلمين روحيين أو قادة دينيين.",
+                bornTraits: ["روحاني", "يمتلك تطلعات عالية", "قادر على الارتقاء", "محب للتعليم"],
+                seal: {
+                    war: "حرب النون للارتقاء الروحي",
+                    talisman: "سلم ذهبي",
+                    power: "قوة النون في الارتقاء الروحي",
+                    arabic: "المشتري، الشمس، القمر",
+                    syriac: "مشترى، شمسا، قمرا",
+                    days: "السبت، الأحد",
+                    earthlyHelpers: "الملائكة الأرضية"
+                },
+                spiritual: {
+                    trait: "روحانية عالية، متصلة بالسماء",
+                    path: "الارتقاء والتعليم الروحي",
+                    challenges: "الغرور، الانفصال عن الواقع",
+                    relations: "متوافقة مع منازل النار"
+                }
+            },
+            {
+                name: "الغفر", 
+                letter: "س", 
+                angle: 180.0, 
+                meaning: "المغفرة والتسامح",
+                stars: "الغفر، الزبانا",
+                planets: ["venus", "jupiter", "mercury"],
+                bornDescription: "شخصية متسامحة، تمتلك قلباً كبيراً وقدرة على المغفرة. يحبون المسامحة ويمتلكون رحمة تجاه الآخرين.",
+                bornTraits: ["متسامح", "يمتلك قلباً كبيراً", "قادر على المغفرة", "رحيم بالآخرين"],
+                seal: {
+                    war: "حرب السين للمغفرة والتسامح",
+                    talisman: "قلب ذهبي",
+                    power: "قوة السين في المغفرة والتسامح",
+                    arabic: "الزهرة، المشتري، عطارد",
+                    syriac: "زهرتا، مشترى، عطاردو",
+                    days: "الاثنين، الثلاثاء",
+                    earthlyHelpers: "أرواح الرحمة"
+                },
+                spiritual: {
+                    trait: "متسامحة، رحيمة، غفورة",
+                    path: "الرحمة والمغفرة",
+                    challenges: "الضعف، التسامح المفرط",
+                    relations: "متوافقة مع منازل الماء"
+                }
+            },
+            {
+                name: "الزباني", 
+                letter: "ع", 
+                angle: 192.86, 
+                meaning: "التوازن والعدالة",
+                stars: "الزباني، الإكليل",
+                planets: ["saturn", "mercury", "venus"],
+                bornDescription: "شخصية عادلة، تمتلك حساً عالياً بالتوازن والعدالة. غالباً ما يكونون قضاة، محامين، أو وسطاء.",
+                bornTraits: ["عادل", "يمتلك حساً بالتوازن", "قادر على الحكم", "محب للعدل"],
+                seal: {
+                    war: "حرب العين للعدالة والتوازن",
+                    talisman: "ميزان ذهبي",
+                    power: "قوة العين في العدالة والتوازن",
+                    arabic: "زحل، عطارد، الزهرة",
+                    syriac: "زحال، عطاردو، زهرتا",
+                    days: "الأربعاء، الخميس",
+                    earthlyHelpers: "أرواح العدالة"
+                },
+                spiritual: {
+                    trait: "عادلة، متوازنة، حكيمة",
+                    path: "إقامة العدل والتوازن",
+                    challenges: "الصرامة المفرطة، الجمود",
+                    relations: "متوافقة مع منازل الأرض"
+                }
+            },
+            {
+                name: "الإكليل", 
+                letter: "ف", 
+                angle: 205.71, 
+                meaning: "النجاح والتتويج",
+                stars: "الإكليل، القلب",
+                planets: ["sun", "jupiter", "mars"],
+                bornDescription: "شخصية ناجحة، تمتلك قدرة على تحقيق الأهداف والوصول للقمة. غالباً ما يكونون قادة، رؤساء، أو أصحاب مناصب عالية.",
+                bornTraits: ["ناجح", "قادر على تحقيق الأهداف", "طموح", "قائد بالفطرة"],
+                seal: {
+                    war: "حرب الفاء للنجاح والتتويج",
+                    talisman: "تاج ذهبي",
+                    power: "قوة الفاء في النجاح والتتويج",
+                    arabic: "الشمس، المشتري، المريخ",
+                    syriac: "شمسا، مشترى، مريخو",
+                    days: "الجمعة، السبت",
+                    earthlyHelpers: "أرواح النجاح"
+                },
+                spiritual: {
+                    trait: "ناجحة، متوجة، طموحة",
+                    path: "النجاح والقيادة",
+                    challenges: "الغرور، الأنانية",
+                    relations: "متوافقة مع منازل النار"
+                }
+            },
+            {
+                name: "القلب", 
+                letter: "ص", 
+                angle: 218.57, 
+                meaning: "المشاعر العميقة",
+                stars: "القلب، الشولة",
+                planets: ["moon", "venus", "mercury"],
+                bornDescription: "شخصية عاطفية، تمتلك مشاعر عميقة وحساسية عالية. غالباً ما يكونون شعراء، كتاب، أو فنانين يعبرون عن المشاعر.",
+                bornTraits: ["عاطفي", "يمتلك مشاعر عميقة", "حساس", "قادر على التعبير العاطفي"],
+                seal: {
+                    war: "حرب الصاد للمشاعر والعواطف",
+                    talisman: "قلب نابض",
+                    power: "قوة الصاد في المشاعر والعواطف",
+                    arabic: "القمر، الزهرة، عطارد",
+                    syriac: "قمرا، زهرتا، عطاردو",
+                    days: "الأحد، الاثنين",
+                    earthlyHelpers: "أرواح المشاعر"
+                },
+                spiritual: {
+                    trait: "عاطفية، حساسة، متعاطفة",
+                    path: "التعبير العاطفي والمشاعر",
+                    challenges: "الحساسية المفرطة، الانفعال",
+                    relations: "متوافقة مع منازل الماء"
+                }
+            },
+            {
+                name: "الشولة", 
+                letter: "ق", 
+                angle: 231.43, 
+                meaning: "التحليل المنطقي",
+                stars: "الشولة، النعائم",
+                planets: ["mercury", "saturn", "jupiter"],
+                bornDescription: "شخصية منطقية، تمتلك قدرة على التحليل المنطقي والتفكير الاستراتيجي. غالباً ما يكونون علماء، مهندسين، أو محللين استراتيجيين.",
+                bornTraits: ["منطقي", "قادر على التحليل", "استراتيجي", "محب للتفكير"],
+                seal: {
+                    war: "حرب القاف للتحليل والمنطق",
+                    talisman: "دماغ ذهبي",
+                    power: "قوة القاف في التحليل والمنطق",
+                    arabic: "عطارد، زحل، المشتري",
+                    syriac: "عطاردo، زحال، مشترى",
+                    days: "الثلاثاء، الأربعاء",
+                    earthlyHelpers: "أرواح المنطق"
+                },
+                spiritual: {
+                    trait: "منطقية، تحليلية، استراتيجية",
+                    path: "الفهم والتحليل المنطقي",
+                    challenges: "الجمود، قلة المشاعر",
+                    relations: "متوافقة مع منازل الهواء"
+                }
+            },
+            {
+                name: "النعائم", 
+                letter: "ر", 
+                angle: 244.29, 
+                meaning: "السعادة والرفاهية",
+                stars: "النعائم، البلدة",
+                planets: ["venus", "jupiter", "sun"],
+                bornDescription: "شخصية سعيدة، تمتلك قدرة على جلب السعادة والرفاهية لنفسها وللآخرين. غالباً ما يكونون مصدراً للبهجة والفرح في محيطهم.",
+                bornTraits: ["سعيد", "يجلب البهجة", "يمتلك حظاً", "محب للمرح"],
+                seal: {
+                    war: "حرب الراء للسعادة والرفاهية",
+                    talisman: "شمس سعيدة",
+                    power: "قوة الراء في السعادة والرفاهية",
+                    arabic: "الزهرة، المشتري، الشمس",
+                    syriac: "زهرتا، مشترى، شمسا",
+                    days: "الخميس، الجمعة",
+                    earthlyHelpers: "أرواح السعادة"
+                },
+                spiritual: {
+                    trait: "سعيدة، بهيجة، متفائلة",
+                    path: "نشر البهجة والسعادة",
+                    challenges: "السطحية، الهروب من المشاكل",
+                    relations: "متوافقة مع جميع المنازل"
+                }
+            },
+            {
+                name: "البلدة", 
+                letter: "ش", 
+                angle: 257.14, 
+                meaning: "الاستقرار والأمان",
+                stars: "البلدة، سعد الذابح",
+                planets: ["saturn", "moon", "venus"],
+                bornDescription: "شخصية مستقرة، تمتلك حاجة للأمان والاستقرار في الحياة. غالباً ما يكونون موظفين حكوميين، ملاك عقارات، أو أصحاب مشاريع ثابتة.",
+                bornTraits: ["مستقر", "يمتلك حاجة للأمان", "عملي", "قادر على البناء"],
+                seal: {
+                    war: "حرب الشين للاستقرار والأمان",
+                    talisman: "منزل ذهبي",
+                    power: "قوة الشين في الاستقرار والأمان",
+                    arabic: "زحل، القمر، الزهرة",
+                    syriac: "زحال، قمرا، زهرتا",
+                    days: "السبت، الأحد",
+                    earthlyHelpers: "أرواح الأرض"
+                },
+                spiritual: {
+                    trait: "مستقرة، آمنة، عملية",
+                    path: "البنيان والاستقرار",
+                    challenges: "الجمود، الخوف من التغيير",
+                    relations: "متوافقة مع منازل الأرض"
+                }
+            },
+            {
+                name: "سعد الذابح", 
+                letter: "ت", 
+                angle: 270.0, 
+                meaning: "التضحية والإيثار",
+                stars: "سعد الذابح، سعد بلع",
+                planets: ["mars", "saturn", "mercury"],
+                bornDescription: "شخصية متضحية، تمتلك قدرة على التضحية من أجل الآخرين والإيثار. غالباً ما يكونون أطباء، معلمين، أو عاملين في المجال الإنساني.",
+                bornTraits: ["متضحية", "إيثارية", "محبة للآخرين", "قادرة على العطاء"],
+                seal: {
+                    war: "حرب التاء للتضحية والإيثار",
+                    talisman: "يد عطاء",
+                    power: "قوة التاء في التضحية والإيثار",
+                    arabic: "المريخ، زحل، عطارد",
+                    syriac: "مريخو، زحال، عطاردو",
+                    days: "الاثنين، الثلاثاء",
+                    earthlyHelpers: "أرواح التضحية"
+                },
+                spiritual: {
+                    trait: "متضحية، إيثارية، عطوفة",
+                    path: "العطاء والتضحية",
+                    challenges: "الإهمال الذاتي، الإرهاق",
+                    relations: "متوافقة مع منازل الماء"
+                }
+            },
+            {
+                name: "سعد بلع", 
+                letter: "ث", 
+                angle: 282.86, 
+                meaning: "التحمل والصبر",
+                stars: "سعد بلع، سعد السعود",
+                planets: ["jupiter", "saturn", "moon"],
+                bornDescription: "شخصية صبورة، تمتلك قدرة على التحمل والصبر في مواجهة الصعاب. غالباً ما يكونون رواد أعمال، مزارعين، أو من يعملون في مشاريع طويلة الأمد.",
+                bornTraits: ["صبور", "قادر على التحمل", "مثابر", "قوي الإرادة"],
+                seal: {
+                    war: "حرب الثاء للتحمل والصبر",
+                    talisman: "صخرة ذهبية",
+                    power: "قوة الثاء في التحمل والصبر",
+                    arabic: "المشتري، زحل، القمر",
+                    syriac: "مشترى، زحال، قمرا",
+                    days: "الأربعاء، الخميس",
+                    earthlyHelpers: "أرواح الصبر"
+                },
+                spiritual: {
+                    trait: "صابرة، قوية، مثابرة",
+                    path: "الصبر والتحمل",
+                    challenges: "الجمود، البطء",
+                    relations: "متوافقة مع منازل الأرض"
+                }
+            },
+            {
+                name: "سعد السعود", 
+                letter: "خ", 
+                angle: 295.71, 
+                meaning: "السعادة والنجاح",
+                stars: "سعد السعود، سعد الأخبية",
+                planets: ["sun", "venus", "jupiter"],
+                bornDescription: "شخصية سعيدة وناجحة، تمتلك حظاً كبيراً وقدرة على تحقيق النجاح في مجالات الحياة المختلفة. غالباً ما يكونون ناجحين في أعمالهم وحياتهم الشخصية.",
+                bornTraits: ["سعيد", "ناجح", "يمتلك حظاً", "قادر على تحقيق الأهداف"],
+                seal: {
+                    war: "حرب الخاء للسعادة والنجاح",
+                    talisman: "نجمة ذهبية",
+                    power: "قوة الخاء في السعادة والنجاح",
+                    arabic: "الشمس، الزهرة، المشتري",
+                    syriac: "شمسا، زهرتا، مشترى",
+                    days: "الجمعة، السبت",
+                    earthlyHelpers: "أرواح النجاح"
+                },
+                spiritual: {
+                    trait: "سعيدة، ناجحة، محظوظة",
+                    path: "تحقيق النجاح والسعادة",
+                    challenges: "الغرور، الاعتماد على الحظ",
+                    relations: "متوافقة مع جميع المنازل"
+                }
+            },
+            {
+                name: "سعد الأخبية", 
+                letter: "ذ", 
+                angle: 308.57, 
+                meaning: "السرية والخصوصية",
+                stars: "سعد الأخبية، الفرغ المقدم",
+                planets: ["moon", "mercury", "saturn"],
+                bornDescription: "شخصية سرية، تمتلك حاجة للخصوصية والانعزال. غالباً ما يكونون باحثين، كتاب، أو من يعملون في مجالات تتطلب السرية.",
+                bornTraits: ["سري", "يمتلك حاجة للخصوصية", "انعزالي", "قادر على حفظ الأسرار"],
+                seal: {
+                    war: "حرب الذال للسرية والخصوصية",
+                    talisman: "قفل ذهبي",
+                    power: "قوة الذال في السرية والخصوصية",
+                    arabic: "القمر، عطارد، زحل",
+                    syriac: "قمرa، عطاردo، زحال",
+                    days: "الأحد، الاثنين",
+                    earthlyHelpers: "أرواح السرية"
+                },
+                spiritual: {
+                    trait: "سرية، انعزالية، خصوصية",
+                    path: "الاستبطان والسرية",
+                    challenges: "الانعزال، عدم الثقة",
+                    relations: "متوافقة مع منازل الأرض"
+                }
+            },
+            {
+                name: "الفرغ المقدم", 
+                letter: "ض", 
+                angle: 321.43, 
+                meaning: "البدايات الجديدة",
+                stars: "الفرغ المقدم، الفرغ المؤخر",
+                planets: ["sun", "mars", "venus"],
+                bornDescription: "شخصية مبتدئة، تمتلك قدرة على بدء مشاريع جديدة والمغامرة. غالباً ما يكونون رواد أعمال، مكتشفين، أو من يحبون التجارب الجديدة.",
+                bornTraits: ["مغامر", "يحب البدايات الجديدة", "شجاع", "قادر على المخاطرة"],
+                seal: {
+                    war: "حرب الضاد للبدايات الجديدة",
+                    talisman: "بذرة ذهبية",
+                    power: "قوة الضاد في البدايات الجديدة",
+                    arabic: "الشمس، المريخ، الزهرة",
+                    syriac: "شمسa، مريخo، زهرتا",
+                    days: "الثلاثاء، الأربعاء",
+                    earthlyHelpers: "أرواح البدايات"
+                },
+                spiritual: {
+                    trait: "مبتدئة، مغامرة، شجاعة",
+                    path: "البدايات والمغامرات",
+                    challenges: "التهور، عدم الإكمال",
+                    relations: "متوافقة مع منازل النار"
+                }
+            },
+            {
+                name: "الفرغ المؤخر", 
+                letter: "ظ", 
+                angle: 334.29, 
+                meaning: "الختام والانتهاء",
+                stars: "الفرغ المؤخر، الرشاء",
+                planets: ["saturn", "jupiter", "mercury"],
+                bornDescription: "شخصية ختامية، تمتلك قدرة على إنهاء المشاريع وإتمام الأعمال. غالباً ما يكونون مديرين مشاريع، محاسبين، أو من يعملون في المجالات الإدارية.",
+                bornTraits: ["منظم", "قادر على الإنهاء", "دقيق", "محب للإتقان"],
+                seal: {
+                    war: "حرب الظاء للختام والإنهاء",
+                    talisman: "نقطة ذهبية",
+                    power: "قوة الظاء في الختام والإنهاء",
+                    arabic: "زحل، المشتري، عطارد",
+                    syriac: "زحال، مشترى، عطاردو",
+                    days: "الخميس، الجمعة",
+                    earthlyHelpers: "أرواح الإنهاء"
+                },
+                spiritual: {
+                    trait: "ختامية، منظمة، دقيقة",
+                    path: "الإتقان والإنهاء",
+                    challenges: "التشدد، الجمود",
+                    relations: "متوافقة مع منازل الأرض"
+                }
+            },
+            {
+                name: "الرّشاء", 
+                letter: "غ", 
+                angle: 347.14, 
+                meaning: "الارتباط والاتصال",
+                stars: "الرّشاء، الشرطان",
+                planets: ["venus", "mercury", "moon"],
+                bornDescription: "شخصية مرتبطة، تمتلك قدرة على بناء العلاقات والاتصالات. غالباً ما يكونون وسطاء، مسوقين، أو من يعملون في مجالات التواصل.",
+                bornTraits: ["اجتماعي", "قادر على التواصل", "يمتلك شبكة علاقات", "محب للاتصال"],
+                seal: {
+                    war: "حرب الغين للارتباط والاتصال",
+                    talisman: "سلسلة ذهبية",
+                    power: "قوة الغين في الارتباط والاتصال",
+                    arabic: "الزهرة، عطارد، القمر",
+                    syriac: "زهرتا، عطاردو، قمرا",
+                    days: "السبت، الأحد",
+                    earthlyHelpers: "أرواح الاتصال"
+                },
+                spiritual: {
+                    trait: "مرتبطة، متصلة، تواصلية",
+                    path: "بناء الجسور والعلاقات",
+                    challenges: "التبعية، فقدان الذات",
+                    relations: "متوافقة مع منازل الهواء"
+                }
+            }
+        ];
+
+        // حالة التطبيق
+        let currentMansionIndex = 0;
+        let circleView = 'angles'; // 'angles' أو 'hours'
+
+        // تهيئة التطبيق
+        function initApp() {
+            renderMansionGrid();
+            renderMansionCircle();
+            updateMansionDetails();
+            
+            // إضافة مستمعي الأحداث
+            document.getElementById('prevMansion').addEventListener('click', showPrevMansion);
+            document.getElementById('nextMansion').addEventListener('click', showNextMansion);
+            document.getElementById('toggleView').addEventListener('click', toggleView);
+            document.getElementById('calculate-mansion').addEventListener('click', calculateMansionFromNames);
+        }
+
+        // حساب المنزل القمري من الأسماء
+        function calculateMansionFromNames() {
+            const personName = document.getElementById('person-name').value.trim();
+            const motherName = document.getElementById('mother-name').value.trim();
+            
+            if (!personName || !motherName) {
+                alert('الرجاء إدخال اسم الشخص واسم الأم');
+                return;
+            }
+            
+            // تحويل الأسماء إلى أرقام باستخدام قيمة الحروف
+            const personSum = calculateNameValue(personName);
+            const motherSum = calculateNameValue(motherName);
+            
+            // حساب المنزل القمري (مجموع الاسمين معاً)
+            const totalSum = personSum + motherSum;
+            currentMansionIndex = totalSum % MOON_MANSIONS.length;
+            
+            renderMansionCircle();
+            updateMansionDetails();
+            renderMansionGrid();
+            
+            // إظهار رسالة توضيحية
+            alert(`تم حساب المنزل القمري بنجاح!\nاسم الشخص: ${personName}\nاسم الأم: ${motherName}\nالمنزل: ${MOON_MANSIONS[currentMansionIndex].name}`);
+        }
+        
+        // حساب القيمة العددية للاسم
+        function calculateNameValue(name) {
+            // خريطة الحروف العربية وقيمها
+            const letterValues = {
+                'أ': 1, 'ا': 1, 'ب': 2, 'ج': 3, 'د': 4, 'ه': 5, 'و': 6, 'ز': 7, 'ح': 8, 'ط': 9,
+                'ي': 10, 'ك': 20, 'ل': 30, 'م': 40, 'ن': 50, 'س': 60, 'ع': 70, 'ف': 80, 'ص': 90,
+                'ق': 100, 'ر': 200, 'ش': 300, 'ت': 400, 'ث': 500, 'خ': 600, 'ذ': 700, 'ض': 800, 'ظ': 900, 'غ': 1000
+            };
+            
+            let sum = 0;
+            for (let char of name) {
+                if (letterValues[char]) {
+                    sum += letterValues[char];
+                }
+            }
+            return sum;
+        }
+
+        // عرض المنزلة السابقة
+        function showPrevMansion() {
+            currentMansionIndex = (currentMansionIndex - 1 + MOON_MANSIONS.length) % MOON_MANSIONS.length;
+            renderMansionCircle();
+            updateMansionDetails();
+            renderMansionGrid();
+        }
+
+        // عرض المنزلة التالية
+        function showNextMansion() {
+            currentMansionIndex = (currentMansionIndex + 1) % MOON_MANSIONS.length;
+            renderMansionCircle();
+            updateMansionDetails();
+            renderMansionGrid();
+        }
+
+        // تبديل طريقة العرض (الزوايا أو الساعات)
+        function toggleView() {
+            circleView = circleView === 'angles' ? 'hours' : 'angles';
+            renderMansionCircle();
+        }
+
+        // عرض دائرة المنازل القمرية
+        function renderMansionCircle() {
+            const container = document.querySelector('.circle');
+            container.innerHTML = '';
+            
+            // إضافة النقطة المركزية
+            const centerPoint = document.createElement('div');
+            centerPoint.className = 'center-point';
+            container.appendChild(centerPoint);
+            
+            // الحصول على المنزلة الحالية
+            const mansion = MOON_MANSIONS[currentMansionIndex];
+            
+            // إضافة الزوايا أو الساعات
+            const step = circleView === 'angles' ? 30 : 30;
+            const labelType = circleView === 'angles' ? '°' : 'h';
+            const conversion = circleView === 'hours' ? 15 : 1;
+            
+            for (let i = 0; i < 360; i += step) {
+                const angle = i;
+                const radians = angle * Math.PI / 180;
+                const radius = 180;
+                
+                // خط الزاوية
+                const line = document.createElement('div');
+                line.className = 'angle-line';
+                line.style.width = `${radius}px`;
+                line.style.transform = `translate(0, -1px) rotate(${angle}deg)`;
+                container.appendChild(line);
+                
+                // تسمية الزاوية
+                const labelValue = circleView === 'hours' ? (i / 15) % 24 : i;
+                const label = document.createElement('div');
+                label.className = 'angle-label';
+                label.textContent = `${labelValue}${labelType}`;
+                label.style.left = `${200 + radius * Math.cos(radians)}px`;
+                label.style.top = `${200 - radius * Math.sin(radians)}px`;
+                container.appendChild(label);
+                
+                // تسمية الوقت (الساعة)
+                if (circleView === 'hours') {
+                    const timeLabel = document.createElement('div');
+                    timeLabel.className = 'time-label';
+                    timeLabel.textContent = `${Math.floor(labelValue)}:00`;
+                    timeLabel.style.left = `${200 + (radius + 30) * Math.cos(radians)}px`;
+                    timeLabel.style.top = `${200 - (radius + 30) * Math.sin(radians)}px`;
+                    container.appendChild(timeLabel);
+                }
+            }
+            
+            // إضافة خط المنزلة الحالية
+            const mansionRadians = mansion.angle * Math.PI / 180;
+            const mansionLine = document.createElement('div');
+            mansionLine.className = 'mansion-line';
+            mansionLine.style.width = '180px';
+            mansionLine.style.transform = `translate(0, -1px) rotate(${mansion.angle}deg)`;
+            container.appendChild(mansionLine);
+            
+            // تسمية المنزلة
+            const mansionLabel = document.createElement('div');
+            mansionLabel.className = 'mansion-label';
+            mansionLabel.textContent = `${mansion.name}\n(${mansion.angle}°)`;
+            mansionLabel.style.left = `${200 + 200 * Math.cos(mansionRadians)}px`;
+            mansionLabel.style.top = `${200 - 200 * Math.sin(mansionRadians)}px`;
+            container.appendChild(mansionLabel);
+            
+            // إضافة الكواكب
+            mansion.planets.forEach((planet, index) => {
+                const planetAngle = (mansion.angle + 45 * index) % 360;
+                const planetRadians = planetAngle * Math.PI / 180;
+                const planetDistance = 120 + (index * 20);
+                
+                const planetEl = document.createElement('div');
+                planetEl.className = `planet ${planet}`;
+                planetEl.textContent = getPlanetSymbol(planet);
+                planetEl.title = getPlanetName(planet);
+                planetEl.style.left = `${200 + planetDistance * Math.cos(planetRadians)}px`;
+                planetEl.style.top = `${200 - planetDistance * Math.sin(planetRadians)}px`;
+                container.appendChild(planetEl);
+            });
+        }
+
+        // الحصول على رمز الكوكب
+        function getPlanetSymbol(planet) {
+            const symbols = {
+                'sun': '☉',
+                'moon': '☽',
+                'mercury': '☿',
+                'venus': '♀',
+                'mars': '♂',
+                'jupiter': '♃',
+                'saturn': '♄'
+            };
+            return symbols[planet] || planet.charAt(0).toUpperCase();
+        }
+
+        // الحصول على اسم الكوكب
+        function getPlanetName(planet) {
+            const names = {
+                'sun': 'الشمس',
+                'moon': 'القمر',
+                'mercury': 'عطارد',
+                'venus': 'الزهرة',
+                'mars': 'المريخ',
+                'jupiter': 'المشتري',
+                'saturn': 'زحل'
+            };
+            return names[planet] || planet;
+        }
+
+        // تحديث تفاصيل المنزلة الحالية
+        function updateMansionDetails() {
+            const mansion = MOON_MANSIONS[currentMansionIndex];
+            
+            document.getElementById('current-mansion-name').textContent = mansion.name;
+            document.getElementById('current-mansion-angle').textContent = `${mansion.angle}°`;
+            document.getElementById('current-mansion-letter').textContent = mansion.letter;
+            document.getElementById('current-mansion-meaning').textContent = mansion.meaning;
+            document.getElementById('mansion-stars').textContent = mansion.stars;
+            document.getElementById('born-description').textContent = mansion.bornDescription;
+            document.getElementById('seal-war').textContent = mansion.seal.war;
+            document.getElementById('seal-talisman').textContent = mansion.seal.talisman;
+            document.getElementById('seal-power').textContent = mansion.seal.power;
+            document.getElementById('seal-arabic').textContent = mansion.seal.arabic;
+            document.getElementById('seal-syriac').textContent = mansion.seal.syriac;
+            document.getElementById('seal-days').textContent = mansion.seal.days;
+            document.getElementById('earth-helpers').textContent = mansion.seal.earthlyHelpers;
+            
+            // تحديث البرج الروحاني
+            document.getElementById('spiritual-description').textContent = 
+                `البرج الروحاني لمنزلة ${mansion.name} يمثل طاقة روحانية قوية حسب تعاليم أبو معشر الفلكي. 
+                هذه المنزلة تحمل صفات روحية مميزة تؤثر على صاحبها في مساره الروحي.`;
+            
+            document.getElementById('spiritual-trait').textContent = mansion.spiritual.trait;
+            document.getElementById('spiritual-path').textContent = mansion.spiritual.path;
+            document.getElementById('spiritual-challenges').textContent = mansion.spiritual.challenges;
+            document.getElementById('spiritual-relations').textContent = mansion.spiritual.relations;
+            
+            // تحديث صفات المولود
+            const traitsContainer = document.querySelector('.born-traits');
+            traitsContainer.innerHTML = '';
+            
+            mansion.bornTraits.forEach(trait => {
+                const badge = document.createElement('div');
+                badge.className = 'trait-badge';
+                badge.innerHTML = `<i class="fas fa-check-circle"></i> ${trait}`;
+                traitsContainer.appendChild(badge);
+            });
+        }
+
+        // عرض شبكة المنازل القمرية
+        function renderMansionGrid() {
+            const grid = document.getElementById('mansion-grid');
+            grid.innerHTML = '';
+            
+            MOON_MANSIONS.forEach((mansion, index) => {
+                const card = document.createElement('div');
+                card.className = 'mansion-card';
+                if (index === currentMansionIndex) {
+                    card.classList.add('current');
+                }
+                
+                card.innerHTML = `
+                    <div class="mansion-header">
+                        <div class="mansion-number">${index + 1}</div>
+                        <div class="mansion-name">${mansion.name}</div>
+                    </div>
+                    <div class="mansion-angle">
+                        <i class="fas fa-angle-double-right"></i> ${mansion.angle}°
+                    </div>
+                    <div class="mansion-planets">
+                        ${mansion.planets.map(planet => 
+                            `<div class="planet-badge">${getPlanetName(planet)}</div>`
+                        ).join('')}
+                    </div>
+                `;
+                
+                card.addEventListener('click', () => {
+                    currentMansionIndex = index;
+                    renderMansionCircle();
+                    updateMansionDetails();
+                    renderMansionGrid();
+                });
+                
+                grid.appendChild(card);
+            });
+        }
+
+        // بدء التطبيق عند تحميل الصفحة
+        window.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
